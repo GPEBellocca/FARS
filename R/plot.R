@@ -18,7 +18,7 @@
 #' @method plot mldfm
 #' 
 #' @export
-plot.mldfm <- function(x, which = "factors", dates = NULL, var_names = NULL, flip = NULL, fpr = FALSE, qs_hac = FALSE, ,...) {
+plot.mldfm <- function(x, which = "factors", dates = NULL, var_names = NULL, flip = NULL, fpr = FALSE, qs_hac = FALSE, ...) {
   
   if (!is.logical(fpr) || length(fpr) != 1 || is.na(fpr)) {
     stop("fpr must be a logical value (TRUE or FALSE).")
@@ -31,7 +31,7 @@ plot.mldfm <- function(x, which = "factors", dates = NULL, var_names = NULL, fli
   which <- match.arg(tolower(which), c("factors", "loadings", "residuals"))
   
   switch(which,
-         "factors"   = plot_factors.mldfm(x, dates = dates, flip = flip, fpr, ...),
+         "factors"   = plot_factors.mldfm(x, dates = dates, flip = flip, fpr = fpr, ...),
          "loadings"  = plot_loadings.mldfm(x, var_names = var_names, flip = flip, qs_hac = qs_hac, ...),
          "residuals" = plot_residuals.mldfm(x, var_names = var_names, ...)
   )
