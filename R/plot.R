@@ -8,6 +8,9 @@
 #' @param var_names Optional vector of variable names to label loadings and residual axis.
 #' @param flip Optional vector of length equal to the number of factors. Set 1 to flip sign for a specific factor (and related loadings); 0 to leave unchanged.
 #' @param fpr Logical. If \code{TRUE}, uses FPR Gamma (Fresoli, Poncela, Ruiz, 2024); otherwise, uses standard time-varying Gamma.
+#' @param qs_hac Logical. If \code{TRUE}, loadings confidence intervals are computed
+#' using the Quadratic Spectral HAC estimator with automatic lag selection
+#' \code{q = floor(T^(1/5))}. Default is \code{FALSE}.
 #' @param ... Additional arguments (ignored)
 #' 
 #' @return No return value. Called for plots generation.
@@ -15,16 +18,21 @@
 #' @method plot mldfm
 #' 
 #' @export
-plot.mldfm <- function(x, which = "factors", dates = NULL, var_names = NULL, flip = NULL, fpr = FALSE, ...) {
+plot.mldfm <- function(x, which = "factors", dates = NULL, var_names = NULL, flip = NULL, fpr = FALSE, qs_hac = FALSE, ,...) {
   
-  if (!is.logical(fpr) || length(fpr) != 1) stop("fpr must be a logical value (TRUE or FALSE).")
+  if (!is.logical(fpr) || length(fpr) != 1 || is.na(fpr)) {
+    stop("fpr must be a logical value (TRUE or FALSE).")
+  }
   
+  if (!is.logical(qs_hac) || length(qs_hac) != 1 || is.na(qs_hac)) {
+    stop("qs_hac must be a logical value (TRUE or FALSE).")
+  }
   
   which <- match.arg(tolower(which), c("factors", "loadings", "residuals"))
   
   switch(which,
          "factors"   = plot_factors.mldfm(x, dates = dates, flip = flip, fpr, ...),
-         "loadings"  = plot_loadings.mldfm(x, var_names = var_names, flip = flip, ...),
+         "loadings"  = plot_loadings.mldfm(x, var_names = var_names, flip = flip, qs_hac = qs_hac, ...),
          "residuals" = plot_residuals.mldfm(x, var_names = var_names, ...)
   )
 }
@@ -356,6 +364,9 @@ plot_factors.mldfm <- function(x, dates = NULL, flip = NULL, fpr = FALSE, ...) {
 #' @param x An object of class \code{mldfm}.
 #' @param var_names Optional vector of variable names. If NULL, default names are used.
 #' @param flip Optional vector of length equal to the number of factors. Set 1 to flip sign for a specific factor (and related loadings); 0 to leave unchanged.
+#' @param qs_hac Logical. If TRUE, confidence intervals are computed using
+#' the Quadratic Spectral HAC estimator with automatic lag selection
+#' \code{q = floor(T^(1/5))}. Default is FALSE.
 #' @param ... Additional arguments (ignored).
 #'
 #' @importFrom tidyr pivot_longer
@@ -365,7 +376,7 @@ plot_factors.mldfm <- function(x, dates = NULL, flip = NULL, fpr = FALSE, ...) {
 #' @importFrom rlang .data
 #'
 #' @keywords internal
-plot_loadings.mldfm <- function(x, var_names = NULL, flip = NULL, ...) {
+plot_loadings.mldfm <- function(x, var_names = NULL, flip = NULL, qs_hac = FALSE, ...) {
   
   factors   <- factors(x)
   loadings  <- loadings(x)
@@ -375,6 +386,9 @@ plot_loadings.mldfm <- function(x, var_names = NULL, flip = NULL, ...) {
   N <- ncol(residuals)
   r      <- ncol(factors)
   
+  if (!is.logical(qs_hac) || length(qs_hac) != 1L || is.na(qs_hac)) {
+    stop("`qs_hac` must be TRUE or FALSE.")
+  }
   
   # handle sign flips 
   if (!is.null(flip)) {
@@ -419,15 +433,105 @@ plot_loadings.mldfm <- function(x, var_names = NULL, flip = NULL, ...) {
   loadings_long <- loadings_df %>%
     pivot_longer(cols = - .data$Variables, names_to = "Factor", values_to = "Loading")
   
+  # # Standard errors and CIs
+  # se_vector <- apply(residuals, 2, sd) / sqrt(t)
+  # 
+  # 
+  # loadings_long <- loadings_long %>%
+  #   mutate(SE = rep(se_vector, each = length(unique(.data$Factor))),
+  #          Loading_lower = .data$Loading - 1.96 * .data$SE,
+  #          Loading_upper = .data$Loading + 1.96 * .data$SE)
+  # 
+  
+  
   # Standard errors and CIs
-  se_vector <- apply(residuals, 2, sd) / sqrt(t)
+  if (!qs_hac) {
+    
+    # Original standard errors
+    se_vector <- apply(residuals, 2, sd) / sqrt(t)
+    
+    loadings_long <- loadings_long %>%
+      mutate(
+        SE = rep(se_vector, each = length(unique(.data$Factor)))
+      )
+    
+  } else {
+    
+    # Automatic lag selection proposed in the paper
+    q <- floor(t^(1 / 5))
+    
+    # Matrix of standard errors: N variables x r factors
+    se_matrix <- matrix(
+      NA_real_,
+      nrow = N,
+      ncol = r
+    )
+    
+    for (i in seq_len(N)) {
+      
+      eps_i <- residuals[, i]
+      
+      # Equation (13): residual variance
+      sigma2_i <- mean(eps_i^2)
+      
+      # Initial covariance: sigma_i^2 I_r
+      Omega_i <- sigma2_i * diag(r)
+      
+      for (h in seq_len(q)) {
+        
+        # D_hi = 1/T sum eps_it eps_i,t-h F_t F_t-h'
+        F_now <- factors[(h + 1):t, , drop = FALSE]
+        F_lag <- factors[1:(t - h), , drop = FALSE]
+        
+        eps_now <- eps_i[(h + 1):t]
+        eps_lag <- eps_i[1:(t - h)]
+        
+        D_hi <- crossprod(
+          F_now,
+          F_lag * (eps_now * eps_lag)
+        ) / t
+        
+        # Quadratic Spectral weight
+        A <- (6 * pi * h) / (5 * (q + 1))
+        
+        weight_QS <-
+          (25 * (q + 1)^2) /
+          (12 * pi^2 * h^2 * A) *
+          (sin(A) - A * cos(A))
+        
+        # Equation (15) of the paper
+        Omega_i <- Omega_i +
+          weight_QS * (D_hi %*% t(D_hi))
+      }
+      
+      # sqrt(T)(lambda_hat - lambda) -> N(0, Omega_i)
+      se_matrix[i, ] <- sqrt(diag(Omega_i) / t)
+    }
+    
+    # Give factors their names
+    colnames(se_matrix) <- factor_names
+    
+    se_df <- as.data.frame(se_matrix)
+    se_df$Variables <- loadings_df$Variables
+    
+    # Same long structure as loadings_long
+    se_long <- se_df %>%
+      pivot_longer(
+        cols = - .data$Variables,
+        names_to = "Factor",
+        values_to = "SE"
+      )
+    
+    loadings_long$SE <- se_long$SE
+  }
   
   
+  # 95% confidence intervals
   loadings_long <- loadings_long %>%
-    mutate(SE = rep(se_vector, each = length(unique(.data$Factor))),
-           Loading_lower = .data$Loading - 1.96 * .data$SE,
-           Loading_upper = .data$Loading + 1.96 * .data$SE)
-  
+    mutate(
+      Loading_lower = .data$Loading - 1.96 * .data$SE,
+      Loading_upper = .data$Loading + 1.96 * .data$SE
+    )
   
   # Plot
   unique_factors <- unique(loadings_long$Factor)
