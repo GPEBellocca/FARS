@@ -4,7 +4,7 @@
 \alias{plot_loadings.mldfm}
 \title{Plot Loadings from \code{mldfm} Object}
 \usage{
-plot_loadings.mldfm(x, var_names = NULL, flip = NULL, ...)
+plot_loadings.mldfm(x, var_names = NULL, flip = NULL, qs_hac = FALSE, ...)
 }
 \arguments{
 \item{x}{An object of class \code{mldfm}.}
@@ -12,6 +12,10 @@ plot_loadings.mldfm(x, var_names = NULL, flip = NULL, ...)
 \item{var_names}{Optional vector of variable names. If NULL, default names are used.}
 
 \item{flip}{Optional vector of length equal to the number of factors. Set 1 to flip sign for a specific factor (and related loadings); 0 to leave unchanged.}
+
+\item{qs_hac}{Logical. If TRUE, confidence intervals are computed using
+the Quadratic Spectral HAC estimator with automatic lag selection
+\code{q = floor(T^(1/5))}. Default is FALSE.}
 
 \item{...}{Additional arguments (ignored).}
 }

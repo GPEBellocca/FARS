@@ -11,6 +11,7 @@
   var_names = NULL,
   flip = NULL,
   fpr = FALSE,
+  qs_hac = FALSE,
   ...
 )
 }
@@ -26,6 +27,10 @@
 \item{flip}{Optional vector of length equal to the number of factors. Set 1 to flip sign for a specific factor (and related loadings); 0 to leave unchanged.}
 
 \item{fpr}{Logical. If \code{TRUE}, uses FPR Gamma (Fresoli, Poncela, Ruiz, 2024); otherwise, uses standard time-varying Gamma.}
+
+\item{qs_hac}{Logical. If \code{TRUE}, loadings confidence intervals are computed
+using the Quadratic Spectral HAC estimator with automatic lag selection
+\code{q = floor(T^(1/5))}. Default is \code{FALSE}.}
 
 \item{...}{Additional arguments (ignored)}
 }
