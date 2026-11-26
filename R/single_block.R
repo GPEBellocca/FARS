@@ -13,7 +13,7 @@
 #'   \item{fitted}{Matrix of fitted values.}
 #'   \item{method}{Method used for factor extraction ("PCA").}
 #'   \item{iterations}{Number of iterations before convergence (always 0 for single block).}
-#'   \item{factors_list}{List of estimated factors for each node.}
+#'   \item{factors_list}{Named list with the number of factors for each node.}
 #' }
 #' 
 #' 

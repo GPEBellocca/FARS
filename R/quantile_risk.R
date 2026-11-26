@@ -1,6 +1,6 @@
 #' @title Extract Conditional Quantile from \code{fars_density} Object
 #'
-#' @description Computes the conditional quantile (e.g., 5th percentile) from a simulated skew-t distribution,
+#' @description Computes the conditional quantile (e.g., 5th percentile) from a simulated skew-t distribution.
 #' The result corresponds to the risk measure (e.g., Growth-at-Risk, Growth-in-Stress etc.).
 #'
 #' @param density An object of class \code{fars_density}, which is returned by \code{compute_density()} 

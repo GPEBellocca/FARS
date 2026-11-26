@@ -15,7 +15,7 @@ quantile_risk(density, qtau = 0.05)
 A numeric vector of conditional quantiles (one observation for each time period).
 }
 \description{
-Computes the conditional quantile (e.g., 5th percentile) from a simulated skew-t distribution,
+Computes the conditional quantile (e.g., 5th percentile) from a simulated skew-t distribution.
 The result corresponds to the risk measure (e.g., Growth-at-Risk, Growth-in-Stress etc.).
 }
 \examples{

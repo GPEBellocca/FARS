@@ -17,7 +17,7 @@ The `FARS` package provides a comprehensive framework in R for modeling and fore
 
 # Installation and Usage
 For detailed usage and examples please refer to the [FARS Vignette](https://arxiv.org/abs/2507.10679).
-The Vignette llustrates the functionalities of the FARS package by extracting factors, estimating conditional densities, and constructing stressed scenarios in two applications:
+The Vignette illustrates the functionalities of the FARS package by extracting factors, estimating conditional densities, and constructing stressed scenarios in two applications:
 
 - (i) Aggregate inflation in Europe
 - (ii) Building growth density scenarios for the United States (replicating González-Rivera, G., Rodríguez-Caballero, C. V., & Ruiz, E., 2024. Expecting the unexpected: Stressed scenarios for economic growth. Journal of Applied Econometrics, 39(5), 926–942. https://doi.org/10.1002/jae.3060)

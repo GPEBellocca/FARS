@@ -7,7 +7,7 @@
 \method{get_rq_model}{fars}(x, tau, ...)
 }
 \arguments{
-\item{x}{An object of class \code{mldfm_subsample}.}
+\item{x}{An object of class \code{fars}.}
 
 \item{tau}{Numeric scalar in (0, 1) indicating the desired quantile.}
 

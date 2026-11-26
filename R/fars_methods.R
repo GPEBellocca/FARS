@@ -47,7 +47,7 @@ get_rq_model <- function(x, tau, ...) {
 #'
 #' @description Returns the \code{rq} fit stored inside a \code{fars} object at the requested quantile.
 #'
-#' @param x An object of class \code{mldfm_subsample}.
+#' @param x An object of class \code{fars}.
 #' @param tau Numeric scalar in (0, 1) indicating the desired quantile.
 #' @param ... Additional arguments (ignored).
 #'
@@ -157,7 +157,7 @@ coef.fars <- function(object, ...) {
   # Add column names for quantile levels
   colnames(coef_mat) <- formatC(levels, format = "f", digits = 2)
   
-  round(coef_mat,3)
+  coef_mat
 }
 
 #' @title Predict Method for \code{fars} Object
@@ -279,7 +279,7 @@ AIC.fars <- function(object, ..., k = 2) {
 #' \code{fars} object.
 #'
 #' The number of observations used in the BIC penalty term is computed as
-#' \code{periods - h}, reflecting the effective sample size of the
+#' \code{periods}, i.e. the effective sample size (T - h) of the
 #' \code{h}-step-ahead dynamic quantile regression.
 #'
 #' @param object An object of class \code{fars}.
@@ -301,9 +301,8 @@ AIC.fars <- function(object, ..., k = 2) {
 BIC.fars <- function(object, ...) {
   
   
-  Ttot <- object$periods
-  h    <- object$h
-  n    <- Ttot - h
+  # periods already equals the effective sample size (T - h)
+  n <- object$periods
   
   levels <- get_quantile_levels(object)
   models <- object$models

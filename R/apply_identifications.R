@@ -20,7 +20,7 @@ apply_identifications <- function(factors, loadings) {
   Tn <- nrow(F)
   r  <- ncol(F)
   
-  # Gorup factors using mask
+  # Group factors using mask
   zero_mask <- abs(L) <=  0      # r x N logical
   key <- apply(zero_mask, 1, paste0, collapse = "")  # one key per factor (row)
   blocks <- unname(split(seq_len(r), key))           # indices of factors (1..r)

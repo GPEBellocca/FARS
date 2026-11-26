@@ -7,7 +7,7 @@
 compute_fpr_gamma(residuals, loadings)
 }
 \arguments{
-\item{residuals}{A \code{T x N} matrix of residualsl.}
+\item{residuals}{A \code{T x N} matrix of residuals.}
 
 \item{loadings}{A \code{N x K} matrix of factor loadings.}
 }

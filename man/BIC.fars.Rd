@@ -19,7 +19,7 @@ Computes BIC values for each quantile regression stored in a
 \code{fars} object.
 
 The number of observations used in the BIC penalty term is computed as
-\code{periods - h}, reflecting the effective sample size of the
+\code{periods}, i.e. the effective sample size (T - h) of the
 \code{h}-step-ahead dynamic quantile regression.
 }
 \examples{

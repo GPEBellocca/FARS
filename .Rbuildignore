@@ -1,3 +1,7 @@
 ^doc$
 ^Meta$
 ^\.github$
+\.Rhistory$
+\.RData$
+\.Rapp\.history$
+\.DS_Store$

@@ -18,11 +18,11 @@ compute_fars(dep_variable, factors, h = 1, edge = 0.05)
 \value{
 An object of class \code{fars}, which is a list containing:
 \describe{
-\item{\code{models}}{List of five S3 \code{quantreg::rq} fitted objects named \code{tau_0.xx}.}
+\item{\code{models}}{List of five \code{quantreg::rq} fitted objects, one per quantile level, in the same order as \code{levels}.}
 \item{\code{h}}{The forecast horizon used.}
 \item{\code{levels}}{The vector of quantile levels effectively estimated
 (\code{c(edge, 0.25, 0.50, 0.75, 1 - edge)}).}
-.  \item{\code{periods}}{Integer. The number of fitted periods}
+\item{\code{periods}}{Integer. The number of fitted periods}
 \item{\code{n_factors}}{Integer. The number of factors included in the regression.}
 \item{\code{call}}{The matched function call.}
 }

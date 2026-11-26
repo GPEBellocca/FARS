@@ -19,7 +19,7 @@
 #'   \item{fitted}{Matrix of fitted values.}
 #'   \item{method}{Initialization method used (CCA or PCA).}
 #'   \item{iterations}{Number of iterations before convergence.}
-#'   \item{factors_list}{List of estimated factors for each node.}
+#'   \item{factors_list}{Named list with the number of factors for each node.}
 #' }
 #' 
 #' @keywords internal

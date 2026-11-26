@@ -53,13 +53,13 @@ An object of class \code{mldfm}, which is a list containing:
 \item{fitted}{Matrix of fitted values.}
 \item{method}{Initialization method used (CCA or PCA).}
 \item{iterations}{Number of iterations before convergence.}
-\item{factors_list}{List of estimated factors for each node.}
+\item{factors_list}{Named list with the number of factors for each node.}
 \item{call}{Function call.}
 }
 }
 \description{
-Estimates a Multi-Level Dynamic Factor Modelfrom time series data.
-Supports both Single-bBlock (DFM) and hierarchical Multi-Block (MLDFM) structures with customizable factor extraction settings.
+Estimates a Multi-Level Dynamic Factor Model from time series data.
+Supports both Single-Block (DFM) and hierarchical Multi-Block (MLDFM) structures with customizable factor extraction settings.
 }
 \examples{
 mldfm_result <- mldfm(data = matrix(rnorm(100 * 5), 100, 5), blocks = 1, global = 2)

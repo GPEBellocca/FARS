@@ -2,7 +2,7 @@
 #' 
 #' @description Computes the cross-sectional robust covariance estimator (gamma) based on the Adaptive Thresholding method proposed by Fresoli, Poncela, and Ruiz (2024).
 #'
-#' @param residuals A \code{T x N} matrix of residualsl.
+#' @param residuals A \code{T x N} matrix of residuals.
 #' @param loadings A \code{N x K} matrix of factor loadings.
 #'
 #' @return A \code{K x K} matrix representing the FPR-adjusted covariance of the latent factors.
